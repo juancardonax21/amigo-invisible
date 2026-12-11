@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo invisible</title>
+<meta name="claude:search" content="Página de amigo invisible con enlace personal: cada participante abre su propio enlace y, al tocar un botón, descubre a quién tiene que regalar. Estilo navideño en rojo intenso con una caja de regalo ilustrada. También llamado Secret Santa.">
+<meta property="og:title" content="Amigo invisible 🎁"><meta property="og:description" content="Abre tu enlace para descubrir a quién te toca regalar.">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#a3162a,#4a0a14);--card:light-dark(#fff,#1d0a0e);--ink:light-dark(#2a0a10,#fbeef0);--soft:light-dark(#fbe9ec,#2b1015);--big:light-dark(#a3162a,#f2c14e);--acc:#f2c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0;font-size:clamp(36px,9vw,52px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;background:var(--bg);color:#fff;padding:0 26px;font-weight:600;font-size:17px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{max-width:560px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:16px;align-items:center}.hero p{margin:10px 0 0;opacity:.9}
+.box{width:100%;height:auto}
+.panel{background:var(--card);color:var(--ink);border-radius:22px;padding:26px 22px;text-align:center}
+.q{font-size:18px;margin:0 0 14px}
+.big{font-family:"Young Serif",Georgia,serif;font-size:clamp(42px,13vw,68px);color:var(--big);margin:6px 0 4px;line-height:1.05;animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.note{font-size:14px;opacity:.85;margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<section class="hero">
+<div><h1>Amigo invisible</h1><p>Este enlace es solo tuyo. No lo reenvíes.</p></div>
+<svg class="box" viewBox="0 0 140 140" aria-hidden="true">
+<rect x="18" y="58" width="104" height="74" rx="6" fill="#fff"/><rect x="12" y="40" width="116" height="24" rx="5" fill="#fff"/>
+<rect x="62" y="40" width="16" height="92" fill="#f2c14e"/><rect x="12" y="64" width="116" height="6" fill="#e9d9dc"/>
+<path d="M70 40c-10-22-38-22-34-6 3 10 22 8 34 6zM70 40c10-22 38-22 34-6-3 10-22 8-34 6z" fill="#f2c14e"/>
+<circle cx="70" cy="38" r="7" fill="#d9a630"/></svg>
+</section>
+<section class="panel" id="p"><p class="q">Cargando…</p></section>
+<p class="note">Cada persona tiene su propio enlace. Sin él no se puede ver ningún resultado.</p>
+</main>
+<script>
+{
+const D={"34695855f49d45e5": "1e77IdMOie6YEeWwvZ5oDmAB+WM=", "fb64514512cbd36c": "jVcIvBdvMkAGTw==", "6db0b3753fd4b503": "fNMtP9AOQXQyyQnwj8sX1OE=", "e2aa514ec61ff993": "7y9b7IIE99v1", "a43e1b7a6eb1b828": "vul7nTSE22E=", "e3db0ca73656e413": "d3fRtdJBbHwRzc4Njazz+HA=", "ec952c1a3bd4c06e": "YObY7sWp3WQdo5gvTXY="};
+const p=document.getElementById('p');
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+function msg(t){p.innerHTML='<p class="q"></p>';p.firstChild.textContent=t}
+async function go(){
+ const t=location.hash.slice(1).trim().toLowerCase();
+ if(!t){msg('Abre el enlace personal que te han mandado por WhatsApp.');return}
+ const id=hex(await sha('id:'+t)).slice(0,16);
+ if(!D[id]){msg('Este enlace no es válido. Comprueba que lo has copiado entero.');return}
+ const key=await sha('k:'+t);
+ const enc=Uint8Array.from(atob(D[id]),c=>c.charCodeAt(0));
+ const [g,r]=new TextDecoder().decode(enc.map((c,i)=>c^key[i])).split('|');
+ p.innerHTML='<p class="q"></p><button id="b">Descubrir a quién le regalo</button>';
+ p.querySelector('.q').textContent='Hola, '+g+'. Asegúrate de que nadie mira la pantalla.';
+ p.querySelector('#b').onclick=()=>{
+  p.innerHTML='<p class="q">Te toca regalar a</p><div class="big"></div><p class="q" style="margin:14px 0 0">¡Que no se entere nadie!</p>';
+  p.querySelector('.big').textContent=r;
+ };
+}
+go().catch(()=>msg('Tu navegador no ha podido abrir el sorteo. Prueba a abrir el enlace en Chrome o Safari.'));
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body></html>
